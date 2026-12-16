@@ -1,0 +1,21 @@
+name: Build JoinServer and DataServer
+on: [workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add MSBuild to PATH
+        uses: microsoft/setup-msbuild@v2
+      - name: Build JoinServer
+        run: msbuild "Source\JoinServer\JoinServer.sln" /p:Configuration=Release /p:Platform=Win32
+      - name: Build DataServer
+        run: msbuild "Source\DataServer\DataServer.sln" /p:Configuration=Release /p:Platform=Win32
+      - name: Upload Executables
+        uses: actions/upload-artifact@v4
+        with:
+          name: MuServer-Executables
+          path: |
+            **/Release/JoinServer.exe
+            **/Release/DataServer.exe
