@@ -25,7 +25,7 @@ jobs:
 
       - name: Build JoinServer & DataServer
         run: |
-          msbuild "Source\MuServer\MuServer_Ex097.sln" /t:JoinServer;DataServer /p:Configuration=${{ github.event.inputs.db_type }} /p:Platform=x86
+          msbuild "Source\MuServer\MuServer_Ex097.sln" /t:JoinServer;DataServer /p:Configuration=${{ github.event.inputs.db_type }} /p:Platform=x86 /p:PlatformToolset=v143
 
       - name: Upload Compiled Executables
         uses: actions/upload-artifact@v4
