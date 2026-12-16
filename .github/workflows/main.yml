@@ -1,21 +1,36 @@
-name: Build JoinServer and DataServer
-on: [workflow_dispatch]
+name: Build MuServer Ex097
+
+on:
+  workflow_dispatch:
+    inputs:
+      db_type:
+        description: '选择数据库版本 (Release = SQL Server, Release_MySQL = MySQL)'
+        required: true
+        default: 'Release'
+        type: choice
+        options:
+          - Release
+          - Release_MySQL
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: windows-2022
+
     steps:
-      - uses: actions/checkout@v4
-      - name: Add MSBuild to PATH
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
-      - name: Build JoinServer
-        run: msbuild "Source\JoinServer\JoinServer.sln" /p:Configuration=Release /p:Platform=Win32
-      - name: Build DataServer
-        run: msbuild "Source\DataServer\DataServer.sln" /p:Configuration=Release /p:Platform=Win32
-      - name: Upload Executables
+
+      - name: Build JoinServer & DataServer
+        run: |
+          msbuild "Source\MuServer\MuServer_Ex097.sln" /t:JoinServer;DataServer /p:Configuration=${{ github.event.inputs.db_type }} /p:Platform=x86
+
+      - name: Upload Compiled Executables
         uses: actions/upload-artifact@v4
         with:
-          name: MuServer-Executables
+          name: MuServer-Executables-${{ github.event.inputs.db_type }}
           path: |
-            **/Release/JoinServer.exe
-            **/Release/DataServer.exe
+            **/JoinServer.exe
+            **/DataServer.exe
